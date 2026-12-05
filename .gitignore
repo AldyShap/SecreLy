@@ -6,6 +6,17 @@
 *.key
 secrets/
 
+# Secrets and private keys
+Backend/secrets/
+**/secrets/
+*.pem
+*.key
+
+# Environment files
+.env
+.env.*
+!.env.example
+
 # Python
 __pycache__/
 *.py[cod]
