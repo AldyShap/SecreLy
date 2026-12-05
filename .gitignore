@@ -39,3 +39,10 @@ coverage/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
