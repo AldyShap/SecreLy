@@ -1,10 +1,29 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
+import { canStartApplication, runtimeMode } from './config/runtimeMode.js'
+import RuntimeModeNotice from './components/RuntimeModeNotice.jsx'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root'))
+
+if (canStartApplication) {
+  import('./App.jsx').then(({ default: App }) => {
+    root.render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    )
+  }).catch(() => {
+    root.render(
+      <main role="alert" style={{ padding: '24px', color: 'var(--burgundy-800, #722b38)' }}>
+        Не удалось загрузить приложение. Обновите страницу или проверьте сборку Frontend.
+      </main>,
+    )
+  })
+} else {
+  root.render(
+    <StrictMode>
+      <RuntimeModeNotice mode={runtimeMode} />
+    </StrictMode>,
+  )
+}

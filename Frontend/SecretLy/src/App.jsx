@@ -1,122 +1,93 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react"
+import WinterAtmosphere from "./components/WinterAtmosphere.jsx"
+import SiteHeader from "./components/SiteHeader.jsx"
+import HeroSection from "./components/sections/HeroSection.jsx"
+import ProductPreviewSection from "./components/sections/ProductPreviewSection.jsx"
+import FeaturesSection from "./components/sections/FeaturesSection.jsx"
+import HowItWorksSection from "./components/sections/HowItWorksSection.jsx"
+import FinalCtaSection from "./components/sections/FinalCtaSection.jsx"
+import SiteFooter from "./components/sections/SiteFooter.jsx"
+import LoginPage from "./pages/LoginPage.jsx"
+import RegisterPage from "./pages/RegisterPage.jsx"
+import DashboardPage from "./pages/DashboardPage.jsx"
+import CreateGroupPage from "./pages/CreateGroupPage.jsx"
+import JoinGroupPage from "./pages/JoinGroupPage.jsx"
+import GroupPage from "./pages/GroupPage.jsx"
+import WishlistPage from "./pages/WishlistPage.jsx"
+import DrawPage from "./pages/DrawPage.jsx"
+import ProfilePage from "./pages/ProfilePage.jsx"
+import AccountSettingsPage from "./pages/AccountSettingsPage.jsx"
+import GroupSettingsPage from "./pages/GroupSettingsPage.jsx"
+import GroupChatPage from "./pages/GroupChatPage.jsx"
+import NotificationsPage from "./pages/NotificationsPage.jsx"
+import MyGiftsPage from "./pages/MyGiftsPage.jsx"
+import GroupRevealPage from "./pages/GroupRevealPage.jsx"
+import "./App.css"
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const currentPath = window.location.pathname.replace(/\/+$/, "") || "/"
+  if (currentPath === "/") return <LandingPage />
+  if (currentPath === "/login") return <LoginPage />
+  if (currentPath === "/register") return <RegisterPage />
+  if (currentPath === "/dashboard") return <DashboardPage />
+  if (currentPath === "/profile") return <ProfilePage />
+  if (currentPath === "/settings") return <AccountSettingsPage />
+  if (currentPath === "/notifications") return <NotificationsPage />
+  if (currentPath === "/my-gifts") return <MyGiftsPage />
+  if (currentPath === "/groups/new") return <CreateGroupPage />
+  if (currentPath === "/groups/join") return <JoinGroupPage />
+  const drawRoute = currentPath.match(/^\/groups\/([^/]+)\/draw$/)
+  if (drawRoute) return <DrawPage groupId={drawRoute[1]} />
+  const groupSettingsRoute = currentPath.match(/^\/groups\/([^/]+)\/settings$/)
+  if (groupSettingsRoute) return <GroupSettingsPage groupId={decodeURIComponent(groupSettingsRoute[1])} />
+  const groupChatRoute = currentPath.match(/^\/groups\/([^/]+)\/chat$/)
+  if (groupChatRoute) return <GroupChatPage groupId={decodeURIComponent(groupChatRoute[1])} />
+  const groupRevealRoute = currentPath.match(/^\/groups\/([^/]+)\/reveal$/)
+  if (groupRevealRoute) return <GroupRevealPage groupId={decodeURIComponent(groupRevealRoute[1])} />
+  const memberWishlistRoute = currentPath.match(/^\/groups\/([^/]+)\/members\/([^/]+)\/wishlist$/)
+  if (memberWishlistRoute) return <WishlistPage groupId={memberWishlistRoute[1]} memberId={memberWishlistRoute[2]} />
+  const wishlistRoute = currentPath.match(/^\/groups\/([^/]+)\/wishlist$/)
+  if (wishlistRoute) return <WishlistPage groupId={wishlistRoute[1]} />
+  const groupRoute = currentPath.match(/^\/groups\/([^/]+)$/)
+  if (groupRoute) return <GroupPage groupId={decodeURIComponent(groupRoute[1])} />
+
+  return <NotFoundPage />
+}
+
+function NotFoundPage() {
+  return <main className="app-not-found"><a className="app-not-found-brand" href="/">secretly<span>.</span></a><span className="app-not-found-kicker">ДЕМО-ПРОСТРАНСТВО</span><h1>Этой страницы<br/><em>пока нет.</em></h1><p>Проверьте адрес или вернитесь к демонстрационному кабинету.</p><a className="app-not-found-action" href="/dashboard">Открыть demo-кабинет <span aria-hidden="true">→</span></a></main>
+}
+
+function LandingPage() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeDemo, setActiveDemo] = useState("room")
+
+  useEffect(() => {
+    document.body.classList.toggle("menu-open", menuOpen)
+    return () => document.body.classList.remove("menu-open")
+  }, [menuOpen])
+
+  useEffect(() => {
+    const closeOnDesktop = () => {
+      if (window.innerWidth > 900) setMenuOpen(false)
+    }
+    window.addEventListener("resize", closeOnDesktop)
+    return () => window.removeEventListener("resize", closeOnDesktop)
+  }, [])
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <WinterAtmosphere />
+      <a className="skip-link" href="#main">Перейти к содержимому</a>
+      <SiteHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+      <main id="main">
+        <HeroSection />
+        <ProductPreviewSection activeDemo={activeDemo} onSelectDemo={setActiveDemo} />
+        <FeaturesSection onSelectDemo={setActiveDemo} />
+        <HowItWorksSection />
+        <FinalCtaSection />
+      </main>
+      <SiteFooter />
     </>
   )
 }
-
-export default App
