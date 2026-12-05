@@ -10,6 +10,11 @@ from app.core.config import settings
 from app.core.errors import install_error_handlers
 from app.db.session import engine
 from app.modules.auth.jwt_auth import router as auth_router
+from app.modules.chat.router import router as chat_router
+from app.modules.draw.router import router as draw_router
+from app.modules.gifts.router import router as gifts_router
+from app.modules.groups.router import router as groups_router
+from app.modules.wishlist.router import router as wishlist_router
 
 
 @asynccontextmanager
@@ -30,6 +35,11 @@ install_error_handlers(app)
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth_router)
+api_router.include_router(groups_router)
+api_router.include_router(wishlist_router)
+api_router.include_router(draw_router)
+api_router.include_router(chat_router)
+api_router.include_router(gifts_router)
 
 
 @api_router.get("/health", tags=["Health"])
