@@ -1,8 +1,8 @@
 # SecretLy Backend
 
-FastAPI modular monolith. The API is organized under `app/`: shared configuration and error handling
-in `core/`, SQLAlchemy setup in `db/`, and domain code in `modules/`. Domain endpoints are still
-under development.
+FastAPI modular monolith. Shared configuration and errors live in `app/core/`, SQLAlchemy in
+`app/db/`, and feature endpoints in `app/modules/`. The MVP includes groups and hashed invitations,
+wishlist and exclusions, private Secret Santa draw assignments, REST anonymous chat, and gift status.
 
 ## Local development
 
@@ -46,8 +46,9 @@ Alembic is configured to read the same `.env` settings as the API:
 alembic upgrade head
 ```
 
-The initial migration creates users and refresh sessions. Apply it before registering users; the API
-does not create tables on startup.
+The first migration creates users and refresh sessions. The next adds groups, membership, invitations,
+wishlist, exclusions, draws, assignments, conversations, messages, and gift status. Apply migrations
+before using database-backed endpoints; the API does not create tables on startup.
 
 ## Authentication
 
@@ -64,6 +65,33 @@ does not create tables on startup.
 
 `AUTH_COOKIE_SECURE` defaults to enabled outside `development` and `test`. Use HTTPS outside local
 development and configure `CORS_ORIGINS` with the exact frontend origin.
+
+## Backend MVP endpoints
+
+All routes below are under `/api/v1` and require `Authorization: Bearer <access_token>`.
+
+- Groups: `POST/GET /groups`, `GET/PATCH /groups/{group_id}`, `POST /groups/{group_id}/invite`,
+  `POST /groups/{group_id}/join`, and `GET /groups/{group_id}/members`. Owners create invites and
+  update group settings. Invites are random tokens; only their hashes are stored. Groups are limited
+  to 50 participants.
+- Wishlist: `GET/POST /groups/{group_id}/wishlist`, `PATCH/DELETE /wishlist/{item_id}`, and
+  `GET/PUT /groups/{group_id}/exclusions`. General wishlist reads return only the signed-in user's
+  items; after draw, `GET /groups/{group_id}/draw/my-assignment` returns their recipient and that
+  recipient's wishlist.
+- Draw: `POST /groups/{group_id}/draw`, `GET /groups/{group_id}/draw/status`, and
+  `GET /groups/{group_id}/draw/my-assignment`. Only the owner can start it; there must be at least
+  three participants. The API never exposes a full assignment list.
+- Anonymous chat: `GET /conversations`, `POST /conversations/{id}/messages`, and
+  `GET /conversations/{id}/messages?before={message_uuid}&limit=50`. REST polling is used; chat
+  access is limited to the two members of the corresponding assignment.
+- Gift tracking: `POST /groups/{group_id}/gift/purchased` (giver),
+  `POST /groups/{group_id}/gift/received` (recipient), `GET /groups/{group_id}/gift/status`
+  (current giver's outgoing assignment), and `GET /groups/{group_id}/progress`
+  (owner aggregate only).
+
+Statuses are monotone (`pending` → `purchased` → `received`). Errors use the common
+`{"error":{"code","message","details"}}` envelope. Full request/response definitions and access
+rules are in the root `API_SPEC.md`.
 
 ## Development checks
 

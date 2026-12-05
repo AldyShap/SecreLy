@@ -13,6 +13,16 @@ def install_error_handlers(app: FastAPI) -> None:
             "SESSION_INVALID",
             "CSRF_INVALID",
             "UNAUTHENTICATED",
+            "FORBIDDEN",
+            "GROUP_LOCKED",
+            "GROUP_SIZE_LIMIT",
+            "DRAW_ALREADY_EXISTS",
+            "GROUP_NOT_READY",
+            "DRAW_SEARCH_LIMIT",
+            "DRAW_NOT_POSSIBLE",
+            "SELF_EXCLUSION",
+            "INVALID_EXCLUSION",
+            "EMPTY_MESSAGE",
         }
         code = (
             "NOT_FOUND"

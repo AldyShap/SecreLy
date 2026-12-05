@@ -61,16 +61,17 @@
 
 | Метод/путь | Тело → ответ | Доступ и ошибки |
 |---|---|---|
-| GET `/conversations` | → собственные `{id,group_id,last_message_at,unread_count}` | Только участник одной из сторон assignment; без второй стороны до reveal |
-| GET `/conversations/{id}/messages?before=&limit=` | → страница `{items:[{id,body,sender:"me"|"secret_santa",created_at}],next_cursor}` | Только стороны; max limit 100 |
-| WS `/api/v1/ws/conversations/{id}` | после WSS upgrade клиент первым frame передаёт ticket; сервер проверяет его до подписки; события `{type:"message",message:{...}}` | Ticket получен из POST `/conversations/{id}/ticket`; не передавать в URL/query; участник пары; лимит размера/частоты; никаких групповых broadcast |
-| POST `/conversations/{id}/ticket` | `{}` → `{ticket,expires_in}` | Только участник пары; ticket нельзя использовать повторно |
-| POST `/groups/{group_id}/gift/purchased` | `{}` → `{purchased:true}` | Только даритель для собственного assignment; идемпотентно |
-| POST `/groups/{group_id}/gift/received` | `{}` → `{received:true}` | Только получатель собственного assignment; идемпотентно |
-| GET `/groups/{group_id}/progress` | → `Progress` | Член; только счётчики, без статуса отдельных участников |
-| GET `/groups/{group_id}/reveal` | → `{revealed:false}` либо после даты `{revealed:true,assignments:[{giver,receiver}]}` | Член; до даты нет данных о парах; до draw `409` |
+| GET `/conversations` | → `{items:[{id,group_id}]}` | Только собственные диалоги; identity другой стороны не раскрывается |
+| GET `/conversations/{id}/messages?before=&limit=` | → `{items:[{id,body,sender:"me"|"secret_santa",created_at}],next_cursor}` | Только стороны; max limit 100 |
+| POST `/conversations/{id}/messages` | `{body}` → `{id,body,sender:"me",created_at}` | Только участник пары; REST polling, body 1–4000 символов |
+| POST `/groups/{group_id}/gift/purchased` | `{}` → `{status:"purchased"}` | Только даритель; идемпотентно |
+| POST `/groups/{group_id}/gift/received` | `{}` → `{status:"received"}` | Только получатель; идемпотентно |
+| GET `/groups/{group_id}/gift/status` | → `{status:"pending"|"purchased"|"received"}` | Только текущий даритель; статус его исходящего назначения |
+| GET `/groups/{group_id}/progress` | → `Progress` | Только owner; счётчики без статуса отдельных участников |
 
-Создание сообщений через WebSocket и REST историю использует одну проверку членства. Сервер сохраняет сообщение и отправляет только двум сторонам. Для MVP уведомление о новом сообщении доступно при подключении; офлайн push отложен.
+Wishlist допускает `kind` (`want` или `avoid`), `title`, `description`, `url`, `category`, `priority` (1–5) и `size`. Исключения читаются и изменяются через `GET` и `PUT /groups/{group_id}/exclusions`; тело PUT — `{receiver_user_ids:[uuid]}`. Вступление — `POST /groups/{group_id}/join` с `{token}`. Приглашение возвращает секретный token один раз; в БД хранится только его SHA-256 hash.
+
+Чат использует REST polling. Сервер сохраняет сообщение и отдаёт историю только двум сторонам соответствующей пары; WebSocket и ticket endpoints не реализованы.
 
 ## Общие правила
 

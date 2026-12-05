@@ -1,5 +1,11 @@
 # Схема PostgreSQL
 
+## Реализованная схема Backend MVP
+
+Миграция `20261205_01` добавляет фактически используемые таблицы `groups`, `group_members`, `invitations`, `wishlist_items`, `exclusions`, `draws`, `assignments`, `conversations`, `messages` и `gift_statuses`. Она следует после `20261204_01_authentication`. UUID используются для PK/FK. Invite token хранится в виде SHA-256 hash; исходный token показывается только при создании. Миграция создаёт определения новых таблиц из SQLAlchemy metadata, не пересоздавая существующие auth-таблицы.
+
+В реализации роли называются `owner`/`member`, статус группы — `open`/`drawn`, wishlist хранит `title`, `description`, `url`, `category`, `priority`, `size` и kind `want`/`avoid`. Assignment имеет уникальность giver/receiver внутри draw, запрет self-assignment и составные FK на группу, draw и членства обеих сторон. Draw уникален для группы. Membership блокируется при join/draw, wishlist и exclusions запрещены к изменению после draw. Отдельный participant snapshot и таблицы notifications не входят в эту миграцию.
+
 Все времена — `timestamptz` в UTC. PK — UUID, если не указано иное. В таблицах с изменяемым содержимым есть `created_at`; `updated_at` ведётся при изменении. Удаление пользователя должно быть контролируемым use case, а не каскадом, способным уничтожить состоявшийся розыгрыш.
 
 ## ER-диаграмма
