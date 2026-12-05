@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Запечатанный конверт Secretly</title>
+  <desc id="desc">Кремовый конверт с бордовой печатью и подарочной биркой на золотой нити.</desc>
+  <defs>
+    <linearGradient id="envelope" x1="48" y1="111" x2="196" y2="204" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF7"/><stop offset="1" stop-color="#E8DEC9"/></linearGradient>
+    <linearGradient id="paper" x1="79" y1="59" x2="154" y2="172" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF7"/><stop offset="1" stop-color="#F2EBDD"/></linearGradient>
+    <linearGradient id="wax" x1="106" y1="130" x2="139" y2="166" gradientUnits="userSpaceOnUse"><stop stop-color="#A14953"/><stop offset="1" stop-color="#742C39"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8D8A7"/><stop offset=".55" stop-color="#C9AA69"/><stop offset="1" stop-color="#A47F43"/></linearGradient>
+    <filter id="shadow" x="21" y="30" width="202" height="199" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <ellipse cx="123" cy="202" rx="77" ry="13" fill="#102F28" fill-opacity=".17" filter="url(#shadow)"/>
+
+  <!-- A small paper tag hangs above the sealed letter. -->
+  <path d="M152 28c5 16 8 27 14 39" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+  <path d="m146 33 23-8 13 37-23 8-13-37Z" fill="#F4EFDF" stroke="#D9C99F" stroke-width="1.5"/>
+  <circle cx="156" cy="33" r="2.2" fill="#AA884D"/>
+  <path d="m162 43 4 3 5-2-2 5 2 4-5-1-4 3v-5l-4-3 5-1 2-4-3 1Z" fill="#AA884D"/>
+
+  <!-- Letter and envelope. -->
+  <rect x="72" y="54" width="99" height="116" rx="6" fill="url(#paper)" stroke="#E0D4BC" stroke-width="1.5"/>
+  <path d="M91 84h59M91 94h47" stroke="#C8BBA2" stroke-width="2" stroke-linecap="round"/>
+  <path d="M91 111h47" stroke="#D8CEBC" stroke-width="2" stroke-linecap="round"/>
+  <path d="M91 120h38" stroke="#D8CEBC" stroke-width="2" stroke-linecap="round"/>
+  <path d="M53 111.5a7.5 7.5 0 0 1 7.5-7.5h119a7.5 7.5 0 0 1 7.5 7.5v66a7.5 7.5 0 0 1-7.5 7.5h-119a7.5 7.5 0 0 1-7.5-7.5v-66Z" fill="url(#envelope)" stroke="#DCCFB5" stroke-width="1.5"/>
+  <path d="m54 111 66 51 66-51" fill="#E5D9C2" stroke="#D1C2A6" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="m54 185 49-44m83 44-49-44" stroke="#CDBD9D" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- The burgundy seal is the signature marker for private information. -->
+  <circle cx="120" cy="150" r="18" fill="#C5A56A" fill-opacity=".28"/>
+  <circle cx="120" cy="148" r="15" fill="url(#wax)" stroke="#D9BD82" stroke-width="1.5"/>
+  <path d="M120 137.5c-3.4-4.2-9.2-.6-6.5 3.8 1.8 2.7 6.5 5.5 6.5 5.5s4.7-2.8 6.5-5.5c2.7-4.4-3.1-8-6.5-3.8Z" fill="#E9D9B7"/>
+
+  <path d="m39 76 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#C5A56A"/>
+  <circle cx="196" cy="93" r="3" fill="#8B3442"/>
+  <circle cx="34" cy="145" r="2" fill="#829783"/>
+</svg>
