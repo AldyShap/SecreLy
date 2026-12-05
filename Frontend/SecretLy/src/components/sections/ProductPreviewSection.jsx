@@ -1,9 +1,15 @@
 import Reveal from "../Reveal.jsx"
 import heroIllustration from "../../assets/hero-illustration.svg"
 import { useRef } from "react"
+import { groupPageDemoGroups } from "../../data/groupPageMockData.js"
+import { wishlistDemoItemsByGroup } from "../../data/wishlistMockData.js"
 
 export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
   const tabRefs = useRef([])
+  const demoGroup = groupPageDemoGroups["friends-gifts"]
+  const demoOwner = demoGroup.members.find((person) => person.role === "organizer")
+  const demoRecipient = demoGroup.members.find((person) => person.id === "marat")
+  const demoWishlistItems = wishlistDemoItemsByGroup[demoGroup.id][demoRecipient.id]
   const handleTabKeyDown = (event) => {
     const current = tabRefs.current.indexOf(event.currentTarget)
     let next = current
@@ -90,14 +96,14 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                 <span>
                   {"/"}
                 </span>
-                {" winter-evening"}
+                {` ${demoGroup.id}`}
               </div>
               <div className="window-profile">
                 <span className="window-profile-avatar">
                   {"А"}
                 </span>
                 <span>
-                  {"Анна"}
+                  {demoOwner.name}
                 </span>
                 <span className="profile-chevron" aria-hidden="true">
                   {"⌄"}
@@ -112,7 +118,7 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                     {" ВАША КОМНАТА"}
                   </div>
                   <h3>
-                    {"Зимний вечер в «Севере»"}
+                    {demoGroup.name}
                   </h3>
                   <p>
                     {"Собрали здесь всё, чтобы обмен подарками прошёл легко."}
@@ -120,7 +126,7 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                 </div>
                 <span className="game-state">
                   <i />
-                  {" Жеребьёвка завершена"}
+                  {` ${demoGroup.status}`}
                 </span>
               </div>
               <div className="room-app-grid">
@@ -135,7 +141,7 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                           {"ДАТА ОБМЕНА"}
                         </small>
                         <strong>
-                          {"24 декабря"}
+                          {demoGroup.exchangeDate.split(" 2026")[0]}
                         </strong>
                       </span>
                     </div>
@@ -148,7 +154,7 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                           {"В КОМНАТЕ"}
                         </small>
                         <strong>
-                          {"8 участников"}
+                          {`${demoGroup.members.length} участников`}
                         </strong>
                       </span>
                     </div>
@@ -164,85 +170,14 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                         </p>
                       </div>
                       <span className="member-count">
-                        {"08 "}
+                        {`${String(demoGroup.members.length).padStart(2, "0")} `}
                         <small>
-                          {"/ 08"}
+                          {`/ ${String(demoGroup.members.length).padStart(2, "0")}`}
                         </small>
                       </span>
                     </div>
                     <div className="member-list" aria-label="Демонстрационные участники комнаты">
-                      <div className="member-chip">
-                        <span className="avatar avatar-cream">
-                          {"А"}
-                        </span>
-                        <span>
-                          {"Анна"}
-                        </span>
-                        <i className="member-check" aria-hidden="true" />
-                      </div>
-                      <div className="member-chip">
-                        <span className="avatar avatar-rose">
-                          {"М"}
-                        </span>
-                        <span>
-                          {"Миша"}
-                        </span>
-                        <i className="member-check" aria-hidden="true" />
-                      </div>
-                      <div className="member-chip">
-                        <span className="avatar avatar-sage">
-                          {"И"}
-                        </span>
-                        <span>
-                          {"Ира"}
-                        </span>
-                        <i className="member-check" aria-hidden="true" />
-                      </div>
-                      <div className="member-chip">
-                        <span className="avatar avatar-blue">
-                          {"Д"}
-                        </span>
-                        <span>
-                          {"Даня"}
-                        </span>
-                        <i className="member-check" aria-hidden="true" />
-                      </div>
-                      <div className="member-chip">
-                        <span className="avatar avatar-gold">
-                          {"С"}
-                        </span>
-                        <span>
-                          {"Саша"}
-                        </span>
-                        <i className="member-check" aria-hidden="true" />
-                      </div>
-                      <div className="member-chip">
-                        <span className="avatar avatar-lilac">
-                          {"Л"}
-                        </span>
-                        <span>
-                          {"Лена"}
-                        </span>
-                        <i className="member-check" aria-hidden="true" />
-                      </div>
-                      <div className="member-chip">
-                        <span className="avatar avatar-olive">
-                          {"Р"}
-                        </span>
-                        <span>
-                          {"Рома"}
-                        </span>
-                        <i className="member-check" aria-hidden="true" />
-                      </div>
-                      <div className="member-chip">
-                        <span className="avatar avatar-coral">
-                          {"А"}
-                        </span>
-                        <span>
-                          {"Алина"}
-                        </span>
-                        <i className="member-check" aria-hidden="true" />
-                      </div>
+                      {demoGroup.members.map((person) => <div className="member-chip" key={person.id}><span className={`avatar avatar-${person.tone === "pine" ? "cream" : person.tone}`}>{person.initials}</span><span>{person.name}</span><i className="member-check" aria-hidden="true" /></div>)}
                     </div>
                   </div>
                   <div className="progress-panel">
@@ -258,11 +193,11 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                       <span className="progress-number">
                         {"3 "}
                         <small>
-                          {"из 8 подарков куплено"}
+                        {`из ${demoGroup.members.length} подарков куплено`}
                         </small>
                       </span>
                     </div>
-                    <div className="progress-track" role="img" aria-label="Куплено 3 из 8 подарков">
+                    <div className="progress-track" role="img" aria-label={`Куплено 3 из ${demoGroup.members.length} подарков`}>
                       <span />
                     </div>
                     <div className="progress-foot">
@@ -297,14 +232,14 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                           {"ОБМЕН ПОДАРКАМИ"}
                         </small>
                         <strong>
-                          {"24 декабря · студия «Север»"}
+                          {`${demoGroup.exchangeDate.split(" 2026")[0]} · ${demoGroup.name}`}
                         </strong>
                       </span>
                     </div>
                     <div className="invite-card-bottom">
                       <span>
                         <i />
-                        {" 8 друзей участвуют"}
+                        {` ${demoGroup.members.length} участников`}
                       </span>
                       <span aria-hidden="true">
                         {"✦"}
@@ -411,13 +346,13 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                       {"ВАШ ПОЛУЧАТЕЛЬ"}
                     </span>
                     <h4>
-                      {"Алина "}
+                      {`${demoRecipient.name} `}
                       <span>
                         {"С."}
                       </span>
                     </h4>
                     <p>
-                      {"Её желания помогут выбрать подарок, который точно порадует."}
+                      {"Желания помогут выбрать подарок, который точно порадует."}
                     </p>
                     <span className="ticket-seal" aria-hidden="true">
                       {"s"}
@@ -425,10 +360,10 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                   </div>
                   <div className="ticket-bottom">
                     <span>
-                      {"Комната «Зимний вечер в „Севере“»"}
+                      {`Комната «${demoGroup.name}»`}
                     </span>
                     <span>
-                      {"24 ДЕК"}
+                      {"31 ДЕК"}
                     </span>
                   </div>
                 </div>
@@ -443,73 +378,17 @@ export default function ProductPreviewSection({ activeDemo, onSelectDemo }) {
                     </span>
                   </div>
                   <h4>
-                    {"Что порадует Алину"}
+                      {`Что порадует ${demoRecipient.name}`}
                   </h4>
                   <p className="wishlist-subtitle">
                     {"Личный wishlist получателя"}
                   </p>
-                  <div className="wish-item">
-                    <span className="wish-number">
-                      {"01"}
-                    </span>
-                    <span className="wish-thumb wish-book" aria-hidden="true">
-                      {"▤"}
-                    </span>
-                    <span className="wish-copy">
-                      <strong>
-                        {"Книга с красивой обложкой"}
-                      </strong>
-                      <small>
-                        {"Люблю истории, к которым возвращаются"}
-                      </small>
-                    </span>
-                    <span className="wish-kind">
-                      {"Хочу"}
-                    </span>
-                  </div>
-                  <div className="wish-item">
-                    <span className="wish-number">
-                      {"02"}
-                    </span>
-                    <span className="wish-thumb wish-mug" aria-hidden="true">
-                      {"◡"}
-                    </span>
-                    <span className="wish-copy">
-                      <strong>
-                        {"Чайная пара ручной работы"}
-                      </strong>
-                      <small>
-                        {"Тёплые оттенки, без ярких рисунков"}
-                      </small>
-                    </span>
-                    <span className="wish-kind">
-                      {"Хочу"}
-                    </span>
-                  </div>
-                  <div className="wish-item">
-                    <span className="wish-number">
-                      {"03"}
-                    </span>
-                    <span className="wish-thumb wish-scarf" aria-hidden="true">
-                      {"〰"}
-                    </span>
-                    <span className="wish-copy">
-                      <strong>
-                        {"Мягкий шарф цвета хвои"}
-                      </strong>
-                      <small>
-                        {"Натуральные материалы"}
-                      </small>
-                    </span>
-                    <span className="wish-kind">
-                      {"Хочу"}
-                    </span>
-                  </div>
+                  {demoWishlistItems.map((wish, index) => <div className="wish-item" key={wish.id}><span className="wish-number">{String(index + 1).padStart(2, "0")}</span><span className={`wish-thumb ${index === 0 ? "wish-book" : "wish-scarf"}`} aria-hidden="true">{index === 0 ? "▤" : "〰"}</span><span className="wish-copy"><strong>{wish.title}</strong><small>{wish.description}</small></span><span className="wish-kind">Хочу</span></div>)}
                   <div className="wishlist-foot">
                     <span aria-hidden="true">
                       {"✦"}
                     </span>
-                    {" Этот список доступен только её Тайному Санте"}
+                    {" Этот демонстрационный список принадлежит выбранному участнику"}
                   </div>
                 </div>
               </div>

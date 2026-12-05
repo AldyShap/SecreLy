@@ -1,6 +1,9 @@
 import Reveal from "../Reveal.jsx"
 import NewYearCountdown from "../NewYearCountdown.jsx"
 import heroIllustration from "../../assets/hero-illustration.svg"
+import { groupPageDemoGroups } from "../../data/groupPageMockData.js"
+
+const heroDemoGroup = groupPageDemoGroups["friends-gifts"]
 
 export default function HeroSection() {
   return (
@@ -99,7 +102,7 @@ export default function HeroSection() {
           </div>
           <NewYearCountdown />
         </Reveal>
-        <div className="hero-visual" aria-label="Пример комнаты Secretly с личной карточкой назначения" role="group">
+        <div className="hero-visual" aria-label={`Пример группы ${heroDemoGroup.name} с личной карточкой назначения`} role="group">
           <div className="hero-halo" aria-hidden="true" />
           <svg className="hero-gift-stage" viewBox="0 0 720 560" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -210,45 +213,28 @@ export default function HeroSection() {
             </div>
             <div className="room-heading-row">
               <div>
-                <h2>
-                  {"Зимний вечер"}
-                  <br />
-                  {"в «Севере»"}
-                </h2>
+                <h2>{heroDemoGroup.name}</h2>
                 <p className="room-date">
                   <span aria-hidden="true">
                     {"✳"}
                   </span>
-                  {" Обмен подарками · 24 декабря"}
+                  {` Обмен подарками · ${heroDemoGroup.exchangeDate}`}
                 </p>
               </div>
               <span className="room-status">
                 <i />
-                {" Игра идёт"}
+                {` ${heroDemoGroup.status}`}
               </span>
             </div>
             <div className="hero-room-divider" />
             <div className="room-members-line">
               <div className="avatar-row" aria-hidden="true">
-                <span className="avatar avatar-cream">
-                  {"А"}
-                </span>
-                <span className="avatar avatar-rose">
-                  {"М"}
-                </span>
-                <span className="avatar avatar-sage">
-                  {"И"}
-                </span>
-                <span className="avatar avatar-gold">
-                  {"Д"}
-                </span>
-                <span className="avatar avatar-more">
-                  {"+4"}
-                </span>
+                {heroDemoGroup.members.slice(0, 4).map((person) => <span className={`avatar avatar-${person.tone === "pine" ? "cream" : person.tone}`} key={person.id}>{person.initials}</span>)}
+                <span className="avatar avatar-more">+{Math.max(heroDemoGroup.members.length - 4, 0)}</span>
               </div>
               <span>
                 <strong>
-                  {"8 участников"}
+                  {`${heroDemoGroup.members.length} участников`}
                 </strong>
                 <small>
                   {"ваша компания уже в игре"}

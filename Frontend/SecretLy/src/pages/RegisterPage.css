@@ -1,0 +1,14 @@
+.register-page .login-card-heading h1 { margin-top: 12px; margin-bottom: 8px; }
+.register-page .login-card-heading p { margin-top: 9px; }
+.register-page .login-card-art { height: 42px; margin-top: 3px; margin-bottom: 8px; }
+.register-page .register-form { gap: 12px; }
+.register-page .register-form .login-field { gap: 5px; }
+.register-page .register-error { margin-top: 1px; color: var(--login-burgundy); font-size: 9px; line-height: 1.45; }
+.register-page .login-field input[aria-invalid="true"] { border-color: var(--login-burgundy); }
+.register-page .register-notice { margin-top: 5px; }
+
+@media (max-width: 600px) {
+  .register-page .login-content { padding-top: 19px; }
+  .register-page .login-card-art { margin-bottom: 6px; }
+  .register-page .register-form { gap: 10px; }
+}

@@ -1,4 +1,11 @@
 import Reveal from "../Reveal.jsx"
+import { groupPageDemoGroups } from "../../data/groupPageMockData.js"
+import { wishlistDemoItemsByGroup } from "../../data/wishlistMockData.js"
+
+const previewGroup = groupPageDemoGroups["friends-gifts"]
+const previewRecipient = previewGroup.members.find((person) => person.id === "marat")
+const previewWishlist = wishlistDemoItemsByGroup[previewGroup.id][previewRecipient.id]
+const [firstWish, secondWish] = previewWishlist
 
 export default function FeaturesSection({ onSelectDemo }) {
   return (
@@ -55,7 +62,7 @@ export default function FeaturesSection({ onSelectDemo }) {
               </div>
               <div className="invite-preview-body">
                 <span className="invite-overline">
-                  {"24 ДЕКАБРЯ · СТУДИЯ «СЕВЕР»"}
+                  {`${previewGroup.exchangeDate.replace(" 2026", "").toLocaleUpperCase("ru-RU")} · ${previewGroup.name.toLocaleUpperCase("ru-RU")}`}
                 </span>
                 <strong>
                   {"У нас будет"}
@@ -63,13 +70,13 @@ export default function FeaturesSection({ onSelectDemo }) {
                   {"Тайный Санта"}
                 </strong>
                 <span>
-                  {"Зимний вечер в «Севере»"}
+                  {previewGroup.name}
                 </span>
               </div>
               <div className="invite-preview-bottom">
                 <span>
                   <i />
-                  {" Приглашение готово"}
+                  {" Пример приглашения · демо"}
                 </span>
                 <span className="invite-arrow" aria-hidden="true">
                   {"↗"}
@@ -85,7 +92,7 @@ export default function FeaturesSection({ onSelectDemo }) {
                 </span>
                 <span>
                   <strong>
-                    {"Wishlist Алины"}
+                    {`Wishlist ${previewRecipient.name}`}
                   </strong>
                   <small>
                     {"Личный список желаний"}
@@ -101,10 +108,10 @@ export default function FeaturesSection({ onSelectDemo }) {
                 </span>
                 <span>
                   <strong>
-                    {"Книга для зимнего вечера"}
+                    {firstWish.title}
                   </strong>
                   <small>
-                    {"Почитать под пледом"}
+                    {firstWish.description}
                   </small>
                 </span>
                 <span className="wish-check" aria-hidden="true">
@@ -117,10 +124,10 @@ export default function FeaturesSection({ onSelectDemo }) {
                 </span>
                 <span>
                   <strong>
-                    {"Чайная пара"}
+                    {secondWish.title}
                   </strong>
                   <small>
-                    {"Тёплые оттенки"}
+                    {secondWish.description}
                   </small>
                 </span>
                 <span className="wish-check" aria-hidden="true">
@@ -129,7 +136,7 @@ export default function FeaturesSection({ onSelectDemo }) {
               </div>
               <div className="wishlist-preview-foot">
                 <span>
-                  {"видит только её даритель"}
+                  {"видит только назначенный даритель"}
                 </span>
                 <span aria-hidden="true">
                   {"⌁"}

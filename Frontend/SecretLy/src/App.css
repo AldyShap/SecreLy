@@ -30,6 +30,13 @@ img,svg{display:block;max-width:100%}
 .eyebrow-mark::before{content:"";position:absolute;top:6px;left:0;width:15px;height:1px;background:var(--gold-600)}
 .eyebrow-mark::after{content:"";position:absolute;top:3px;right:0;width:6px;height:7px;border:1px solid var(--gold-600);border-radius:1px 1px 3px 3px;transform:rotate(8deg)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.app-not-found{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;background:radial-gradient(ellipse at 50% 20%,#e7eee8,transparent 40%),var(--ivory-100);text-align:center}
+.app-not-found-brand{margin-bottom:40px;color:var(--pine-900);font-size:19px;font-weight:800;letter-spacing:-.7px}.app-not-found-brand span{color:var(--burgundy-700)}
+.app-not-found-kicker{color:var(--gold-700);font-size:10px;font-weight:800;letter-spacing:.16em}
+.app-not-found h1{margin:14px 0;color:var(--pine-950);font:600 clamp(44px,7vw,70px)/.95 var(--font-display);letter-spacing:-.03em}.app-not-found h1 em{color:var(--burgundy-700);font-weight:500}
+.app-not-found p{max-width:410px;margin:0;color:var(--muted);font-size:14px}
+.app-not-found-action{min-height:48px;display:inline-flex;align-items:center;gap:15px;margin-top:25px;padding:0 20px;border-radius:var(--radius-pill);background:var(--pine-900);color:var(--paper);font-size:12px;font-weight:800}
+.app-not-found-action:focus-visible{outline:3px solid var(--gold-500);outline-offset:4px}
 
 /* Navigation and shared controls */
 .site-header{position:sticky;z-index:50;top:0;height:78px;border-bottom:1px solid rgb(38 48 40 / 7%);background:rgb(247 245 239 / 96%)}

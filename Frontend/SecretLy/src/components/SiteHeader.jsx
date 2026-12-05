@@ -50,6 +50,9 @@ export default function SiteHeader({ menuOpen, setMenuOpen }) {
             <a href="#how-it-works" onClick={() => setMenuOpen(false)}>
               {"Как это работает"}
             </a>
+            <a href="/login" onClick={() => setMenuOpen(false)}>
+              {"Войти"}
+            </a>
             <a className="button button-nav" href="#product-preview" onClick={() => setMenuOpen(false)}>
               {"Посмотреть демо "}
               <span aria-hidden="true">
