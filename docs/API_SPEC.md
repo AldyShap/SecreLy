@@ -66,7 +66,7 @@
 | POST `/conversations/{id}/messages` | `{body}` → `{id,body,sender:"me",created_at}` | Только участник пары; REST polling, body 1–4000 символов |
 | POST `/groups/{group_id}/gift/purchased` | `{}` → `{status:"purchased"}` | Только даритель; идемпотентно |
 | POST `/groups/{group_id}/gift/received` | `{}` → `{status:"received"}` | Только получатель; идемпотентно |
-| GET `/groups/{group_id}/gift/status` | → `{status:"pending"|"purchased"|"received"}` | Только текущий даритель; статус его исходящего назначения |
+| GET `/groups/{group_id}/gift/status` | → `{status,received_status}` | `status` — состояние подарка от текущего дарителя; `received_status` — состояние подарка, который предназначен текущему пользователю. Ответ не раскрывает участников другой пары |
 | GET `/groups/{group_id}/progress` | → `Progress` | Только owner; счётчики без статуса отдельных участников |
 
 Wishlist допускает `kind` (`want` или `avoid`), `title`, `description`, `url`, `category`, `priority` (1–5) и `size`. Исключения читаются и изменяются через `GET` и `PUT /groups/{group_id}/exclusions`; тело PUT — `{receiver_user_ids:[uuid]}`. Вступление — `POST /groups/{group_id}/join` с `{token}`. Приглашение возвращает секретный token один раз; в БД хранится только его SHA-256 hash.

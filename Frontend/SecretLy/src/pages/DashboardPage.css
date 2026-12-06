@@ -15,3 +15,14 @@
 @media(max-width:390px){.dash-topbar-inner,.dash-main{width:calc(100% - 30px)}.dash-topbar-inner{grid-template-rows:55px 38px}.dash-nav>a{font-size:7px}.dash-nav{gap:9px}.dash-welcome{min-height:318px;padding:28px 18px}.dash-welcome h1{font-size:38px}.dash-welcome-copy>p{max-width:245px}.dash-action-card{padding-inline:14px}.dash-action-content h3{font-size:21px}.dash-group-card{padding-inline:12px}.dash-status{font-size:5.5px}}
 @media(max-width:340px){.dash-topbar-inner,.dash-main{width:calc(100% - 24px)}.dash-nav{gap:3px}.dash-nav>a{font-size:6.5px}.dash-welcome{padding-inline:15px}.dash-welcome h1{font-size:35px}.dash-group-top{align-items:flex-start}.dash-status{white-space:normal}.dash-section-head h2{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.dashboard-page,.dashboard-page *, .dashboard-page *::before,.dashboard-page *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Winter movement around the live dashboard */
+.dash-candy-cane { width: 17px; height: 97px; position: absolute; z-index: 0; top: 288px; left: 20px; border: 2px solid #fffefa; border-radius: 10px; background: repeating-linear-gradient(135deg,#fffefa 0 10px,#a64a4e 10px 17px,#fffefa 17px 25px); box-shadow: 0 5px 15px rgb(52 43 30 / 10%); opacity: .62; transform: rotate(-14deg); animation: dash-candy-sway 4.8s ease-in-out infinite alternate; pointer-events: none; }
+.dash-candy-cane::before { width: 31px; height: 35px; position: absolute; top: -14px; left: 0; border: 7px solid #fffefa; border-bottom: 0; border-radius: 20px 20px 0 0; background: repeating-linear-gradient(135deg,#a64a4e 0 7px,#fffefa 7px 14px); content: ""; }
+.dash-candy-right { top: 560px; right: 20px; left: auto; transform: rotate(14deg); animation-delay: -2s; }
+.dash-page-snow { animation: dash-snow-glimmer 3.5s ease-in-out infinite alternate; }
+.dash-snow-two { animation-delay: -1.8s; }
+@keyframes dash-candy-sway { to { margin-top: 8px; } }
+@keyframes dash-snow-glimmer { from { opacity: .42; transform: scale(.85) rotate(-9deg); } to { opacity: .95; transform: scale(1.1) rotate(10deg); } }
+@media(max-width:700px) { .dash-candy-cane { display: none; } }
+@media(prefers-reduced-motion:reduce) { .dash-candy-cane,.dash-page-snow { animation:none!important; } }

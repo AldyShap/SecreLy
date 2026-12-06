@@ -9,6 +9,7 @@ from app.db.models import (
     AssignmentORM,
     ConversationORM,
     DrawORM,
+    DrawParticipantORM,
     ExclusionORM,
     GiftStatusORM,
     GroupMemberORM,
@@ -93,6 +94,13 @@ async def run_draw(group_id: UUID, user: UserDep, db: Db):
     pairs = make_matching(users, set(excluded_rows))
     draw = DrawORM(group_id=group_id)
     db.add(draw)
+    await db.flush()
+    db.add_all(
+        [
+            DrawParticipantORM(draw_id=draw.id, group_id=group_id, user_id=participant)
+            for participant in users
+        ]
+    )
     await db.flush()
     for giver, receiver in pairs.items():
         assignment = AssignmentORM(

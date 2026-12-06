@@ -43,7 +43,11 @@ async def conversations(user: UserDep, db: Db):
     ).all()
     return {
         "items": [
-            {"id": conversation.id, "group_id": assignment.group_id}
+            {
+                "id": conversation.id,
+                "group_id": assignment.group_id,
+                "role": "giver" if assignment.giver_user_id == user.id else "receiver",
+            }
             for conversation, assignment in rows
         ]
     }

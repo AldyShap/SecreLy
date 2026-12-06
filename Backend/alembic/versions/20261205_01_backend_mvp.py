@@ -6,6 +6,8 @@ Revises: 20261204_01
 
 from collections.abc import Sequence
 
+from sqlalchemy import ForeignKeyConstraint
+
 from alembic import op
 from app.db import models  # noqa: F401
 from app.db.base import Base
@@ -31,7 +33,25 @@ TABLES = [
 
 def upgrade() -> None:
     bind = op.get_bind()
-    Base.metadata.create_all(bind=bind, tables=[Base.metadata.tables[name] for name in TABLES])
+    # This revision represents the original schema, before draw snapshots were
+    # introduced in 20261205_02. Keep its assignments table historically stable.
+    assignments = Base.metadata.tables["assignments"]
+    deferred_snapshot_fks = [
+        constraint
+        for constraint in assignments.constraints
+        if isinstance(constraint, ForeignKeyConstraint)
+        and any(
+            element.target_fullname.startswith("draw_participants.")
+            for element in constraint.elements
+        )
+    ]
+    for constraint in deferred_snapshot_fks:
+        assignments.constraints.remove(constraint)
+    try:
+        Base.metadata.create_all(bind=bind, tables=[Base.metadata.tables[name] for name in TABLES])
+    finally:
+        for constraint in deferred_snapshot_fks:
+            assignments.append_constraint(constraint)
 
 
 def downgrade() -> None:

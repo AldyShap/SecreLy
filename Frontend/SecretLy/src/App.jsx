@@ -23,12 +23,19 @@ import NotificationsPage from "./pages/NotificationsPage.jsx"
 import MyGiftsPage from "./pages/MyGiftsPage.jsx"
 import GroupRevealPage from "./pages/GroupRevealPage.jsx"
 import "./App.css"
+import { runtimeMode } from "./config/runtimeMode.js"
+import RealWorkspacePage from "./pages/RealWorkspacePage.jsx"
 
 export default function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/"
-  if (currentPath === "/") return <LandingPage />
+  const authDashboard = new URLSearchParams(window.location.search).get("auth") === "1"
+  if (runtimeMode === "invalid") return <main className="app-not-found"><span className="app-not-found-kicker">SECRETLY</span><h1>Проверьте настройки режима</h1><p>Укажите VITE_SECRETLY_MODE=real или demo. Приложение не переключилось на демо-данные автоматически.</p></main>
   if (currentPath === "/login") return <LoginPage />
   if (currentPath === "/register") return <RegisterPage />
+  if (runtimeMode === "real" && (currentPath === "/" || currentPath === "/dashboard")) return <DashboardPage realMode />
+  if (currentPath === "/") return <LandingPage />
+  if (authDashboard && currentPath === "/dashboard") return <DashboardPage realMode />
+  if (runtimeMode === "real") return <RealWorkspacePage />
   if (currentPath === "/dashboard") return <DashboardPage />
   if (currentPath === "/profile") return <ProfilePage />
   if (currentPath === "/settings") return <AccountSettingsPage />

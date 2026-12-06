@@ -25,11 +25,23 @@ async def own_assignment(group_id, user, db):
 @router.get("/groups/{group_id}/gift/status")
 async def get_status(group_id: UUID, user: UserDep, db: Db):
     await membership(db, group_id, user.id)
-    assignment = await own_assignment(group_id, user, db)
-    status = await db.scalar(
-        select(GiftStatusORM.status).where(GiftStatusORM.assignment_id == assignment.id)
+    outgoing = await own_assignment(group_id, user, db)
+    incoming = await db.scalar(
+        select(AssignmentORM).where(
+            AssignmentORM.group_id == group_id, AssignmentORM.receiver_user_id == user.id
+        )
     )
-    return {"status": status or "pending"}
+    outgoing_status = await db.scalar(
+        select(GiftStatusORM.status).where(GiftStatusORM.assignment_id == outgoing.id)
+    )
+    incoming_status = (
+        await db.scalar(
+            select(GiftStatusORM.status).where(GiftStatusORM.assignment_id == incoming.id)
+        )
+        if incoming is not None
+        else None
+    )
+    return {"status": outgoing_status or "pending", "received_status": incoming_status or "pending"}
 
 
 async def set_status(group_id, user, db, status, side):

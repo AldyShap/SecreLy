@@ -2,9 +2,9 @@
 
 ## Реализованная схема Backend MVP
 
-Миграция `20261205_01` добавляет фактически используемые таблицы `groups`, `group_members`, `invitations`, `wishlist_items`, `exclusions`, `draws`, `assignments`, `conversations`, `messages` и `gift_statuses`. Она следует после `20261204_01_authentication`. UUID используются для PK/FK. Invite token хранится в виде SHA-256 hash; исходный token показывается только при создании. Миграция создаёт определения новых таблиц из SQLAlchemy metadata, не пересоздавая существующие auth-таблицы.
+Миграция `20261205_01` добавляет таблицы доменного MVP; `20261205_02` добавляет снимок участников `draw_participants` и составные FK назначений на этот снимок. Миграция `20261205_02` следует после `20261205_01` и заполняет снимки уже проведённых жеребьёвок из существующих пар. UUID используются для PK/FK. Invite token хранится в виде SHA-256 hash; исходный token показывается только при создании.
 
-В реализации роли называются `owner`/`member`, статус группы — `open`/`drawn`, wishlist хранит `title`, `description`, `url`, `category`, `priority`, `size` и kind `want`/`avoid`. Assignment имеет уникальность giver/receiver внутри draw, запрет self-assignment и составные FK на группу, draw и членства обеих сторон. Draw уникален для группы. Membership блокируется при join/draw, wishlist и exclusions запрещены к изменению после draw. Отдельный participant snapshot и таблицы notifications не входят в эту миграцию.
+В реализации роли называются `owner`/`member`, статус группы — `open`/`drawn`, wishlist хранит `title`, `description`, `url`, `category`, `priority`, `size` и kind `want`/`avoid`. Assignment имеет уникальность giver/receiver внутри draw, запрет self-assignment и составные FK на группу, draw, членства и snapshot обеих сторон. Draw уникален для группы. Membership блокируется при join/draw, wishlist и exclusions запрещены к изменению после draw. Таблицы notifications пока нет.
 
 Все времена — `timestamptz` в UTC. PK — UUID, если не указано иное. В таблицах с изменяемым содержимым есть `created_at`; `updated_at` ведётся при изменении. Удаление пользователя должно быть контролируемым use case, а не каскадом, способным уничтожить состоявшийся розыгрыш.
 
@@ -16,6 +16,12 @@ erDiagram
   GROUPS ||--o{ GROUP_MEMBERS : contains
   GROUPS ||--o{ INVITATIONS : offers
   GROUPS ||--o{ DRAWS : has
+  DRAWS ||--|{ DRAW_PARTICIPANTS : snapshots
+  GROUP_MEMBERS ||--o{ DRAW_PARTICIPANTS : included
+  DRAW_PARTICIPANTS ||--o{ ASSIGNMENTS : assigned
+  DRAWS ||--|{ DRAW_PARTICIPANTS : snapshots
+  GROUP_MEMBERS ||--o{ DRAW_PARTICIPANTS : included
+  DRAW_PARTICIPANTS ||--o{ ASSIGNMENTS : assigned
   USERS ||--o{ WISHLIST_ITEMS : owns
   GROUPS ||--o{ WISHLIST_ITEMS : scopes
   GROUPS ||--o{ EXCLUSIONS : defines
@@ -40,6 +46,7 @@ erDiagram
 | `wishlist_items` | **id**, group_id FK groups, user_id FK users, kind (`want`/`avoid`), name, description?, url?, created_at, updated_at | FK composite `(group_id,user_id)` → group_members(group_id,user_id); индекс group_id+user_id; ограничить длины и URL |
 | `exclusions` | **id**, group_id FK groups, giver_user_id FK users, receiver_user_id FK users, created_at | FK для обоих концов на group_members; unique(group_id,giver_user_id,receiver_user_id); CHECK giver != receiver; индекс group_id+giver_user_id |
 | `draws` | **id**, group_id FK groups, created_by FK users, status, algorithm_version, created_at | unique(group_id); индекс group_id; транзакционная защита от повторного розыгрыша |
+| `draw_participants` | **draw_id**, **user_id**, group_id, created_at | PK(draw_id,user_id); UNIQUE(draw_id,group_id,user_id); составные FK на draw и membership; исторический snapshot |
 | `assignments` | **id**, draw_id FK draws, group_id FK groups, giver_user_id FK users, receiver_user_id FK users, created_at | unique(draw_id,giver_user_id), unique(draw_id,receiver_user_id), CHECK giver != receiver; composite FK членства для обеих сторон; индексы giver и receiver; уникальность draw в MVP обеспечивает один draw/group |
 | `conversations` | **id**, draw_id FK draws, assignment_id FK assignments, created_at | unique(assignment_id); индекс draw_id; пара извлекается только после проверки участника |
 | `messages` | **id**, conversation_id FK conversations, sender_user_id FK users, body, created_at | индекс conversation_id+created_at; body ограничен по размеру; FK membership/assignment проверяет service |

@@ -435,3 +435,16 @@ img,svg{display:block;max-width:100%}
 @media(max-width:600px){.hero-canopy{width:calc(100% + 36px);height:70px;left:-18px;top:-36px;opacity:.74}.hero-gift-stage{display:none}.hero-visual::before{display:block;width:50px;height:36px;right:auto;left:4%;bottom:8px;border-radius:4px;background:linear-gradient(90deg,transparent 43%,#d2b573 44% 56%,transparent 57%),linear-gradient(180deg,#a74a52 0 18%,#7e2e3a 19% 100%);box-shadow:0 10px 17px rgb(56 38 29 / 20%);transform:rotate(-5deg)}.hero-visual::after{display:block;width:32px;height:14px;right:auto;left:7%;bottom:39px;border-radius:50% 50% 3px 3px;background:radial-gradient(ellipse at 25% 72%,transparent 0 4px,#e1cb91 4.5px 6px,transparent 6.5px),radial-gradient(ellipse at 75% 72%,transparent 0 4px,#e1cb91 4.5px 6px,transparent 6.5px);transform:rotate(-5deg)}.hero::before{inset:22% 5% 3%;opacity:.7}.hero::after{opacity:.26}.countdown-block{margin-top:14px;padding:10px 9px 11px;border-radius:14px}.countdown-block::before{inset:3px;border-radius:11px}.countdown-unit{min-height:57px}.countdown-value{font-size:23px}.countdown-unit>span{font-size:6px;letter-spacing:.08em}.invite-preview::after{width:27px;height:34px;right:7%;bottom:-10px}.capability-card::after{right:9px;bottom:5px;font-size:21px}.how-section::after{height:18px;background-size:38px 17px,38px 17px,38px 17px}.final-panel>.final-gift-scenery{opacity:.47}.final-section{overflow:hidden}}
 @media(max-width:390px){.hero-canopy{height:64px}.countdown-block{padding-inline:7px}.countdown-unit{min-height:54px}.countdown-value{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.hero::before,.hero-canopy,.hero-gift-stage,.countdown-star,.how-section::after,.product-section::before,.site-footer::before{animation:none!important}}
+
+/* A little more breathing room across the public landing sections */
+@media (min-width: 1440px) {
+  .shell { width: min(1320px, calc(100% - 112px)); }
+  .section-pad { padding-block: 112px; }
+  .hero { min-height: 740px; }
+  .hero-room-card { transform: rotate(-.6deg); }
+  .feature-story { border-radius: 24px; box-shadow: 0 18px 45px rgb(29 43 34 / 7%); }
+  .final-panel { box-shadow: 0 27px 72px rgb(28 44 34 / 18%), 0 0 0 1px rgb(196 167 106 / 24%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .real-dashboard-art span { animation: none; }
+}

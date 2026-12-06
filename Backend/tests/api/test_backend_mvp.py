@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 
 from app.db.base import Base
-from app.db.models import AssignmentORM, ConversationORM
+from app.db.models import AssignmentORM, ConversationORM, DrawORM, DrawParticipantORM
 from app.db.session import get_db
 from app.main import app
 from app.modules.draw.router import make_matching
@@ -37,7 +37,7 @@ def auth_client(tmp_path: Path):
         if test_database_url:
             async with engine.connect() as connection:
                 revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
-                assert revision == "20261205_01"
+                assert revision == "20261205_02"
         else:
             async with engine.begin() as connection:
                 await connection.run_sync(Base.metadata.create_all)
@@ -210,6 +210,21 @@ def test_group_invite_draw_privacy_chat_and_gift_flow(auth_client) -> None:
         client.post(f"/api/v1/groups/{group_id}/draw", headers=owner["headers"]).status_code == 409
     )
     assignment_by_giver = {}
+
+    async def draw_snapshot() -> set[UUID]:
+        async with sessions() as db:
+            saved_draw = await db.scalar(select(DrawORM).where(DrawORM.group_id == UUID(group_id)))
+            return set(
+                (
+                    await db.scalars(
+                        select(DrawParticipantORM.user_id).where(
+                            DrawParticipantORM.draw_id == saved_draw.id
+                        )
+                    )
+                ).all()
+            )
+
+    assert asyncio.run(draw_snapshot()) == {member["id"] for member in participants}
     for participant in participants:
         response = client.get(
             f"/api/v1/groups/{group_id}/draw/my-assignment", headers=participant["headers"]
@@ -268,6 +283,17 @@ def test_group_invite_draw_privacy_chat_and_gift_flow(auth_client) -> None:
     conversation_ids = {
         member["id"]: asyncio.run(conversation_for(member["id"])) for member in participants
     }
+    for participant in participants:
+        conversations = client.get(
+            "/api/v1/conversations", headers=participant["headers"]
+        )
+        assert conversations.status_code == 200
+        own_group_conversations = [
+            item for item in conversations.json()["items"] if item["group_id"] == group_id
+        ]
+        assert {item["role"] for item in own_group_conversations} == {"giver", "receiver"}
+        assert len(own_group_conversations) == 2
+
     for i, giver in enumerate(participants):
         conversation_id = conversation_ids[giver["id"]]
         for page in range(5 if i == 0 else 1):
@@ -335,16 +361,24 @@ def test_group_invite_draw_privacy_chat_and_gift_flow(auth_client) -> None:
     for member in participants:
         assert client.get(
             f"/api/v1/groups/{group_id}/gift/status", headers=member["headers"]
-        ).json() == {"status": "purchased"}
+        ).json() == {"status": "purchased", "received_status": "purchased"}
     for receiver in participants:
+        status_before_receive = client.get(
+            f"/api/v1/groups/{group_id}/gift/status", headers=receiver["headers"]
+        ).json()
         assert client.post(
             f"/api/v1/groups/{group_id}/gift/received", headers=receiver["headers"]
         ).json() == {"status": "received"}
+        receiver_status = client.get(
+            f"/api/v1/groups/{group_id}/gift/status", headers=receiver["headers"]
+        ).json()
+        assert receiver_status["status"] == status_before_receive["status"]
+        assert receiver_status["received_status"] == "received"
     for member in participants:
         own_status = client.get(
             f"/api/v1/groups/{group_id}/gift/status", headers=member["headers"]
         ).json()
-        assert own_status == {"status": "received"}
+        assert own_status == {"status": "received", "received_status": "received"}
     assert client.get(f"/api/v1/groups/{group_id}/progress", headers=owner["headers"]).json() == {
         "member_count": 4,
         "purchased_count": 4,

@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { signIn } from "../api/auth.js"
+import { runtimeMode } from "../config/runtimeMode.js"
 import "./LoginPage.css"
 
 function SecretlyBrand() {
@@ -37,9 +39,15 @@ export default function LoginPage({ registrationComingSoon = false }) {
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [notice, setNotice] = useState("")
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    setNotice("Проверка учётной записи не подключена. Можно открыть demo-кабинет без входа.")
+    const form = new FormData(event.currentTarget)
+    try {
+      await signIn(form.get("email"), form.get("password"))
+      window.location.assign("/dashboard?auth=1")
+    } catch (error) {
+      setNotice(error.message || "Не удалось войти. Проверьте подключение и попробуйте снова.")
+    }
   }
 
   function handleForgotPassword(event) {
@@ -128,7 +136,7 @@ export default function LoginPage({ registrationComingSoon = false }) {
               </form>
             )}
 
-            {!registrationComingSoon && <p className="login-register login-demo-access">Хотите посмотреть интерфейс? <a href="/dashboard">Открыть demo-кабинет</a></p>}
+            {!registrationComingSoon && runtimeMode === "demo" && <p className="login-register login-demo-access">Хотите посмотреть интерфейс? <a href="/dashboard">Открыть demo-кабинет</a></p>}
 
             <p className="login-notice" role="status" aria-live="polite">{notice}</p>
 

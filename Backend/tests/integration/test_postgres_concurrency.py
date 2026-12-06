@@ -28,7 +28,7 @@ from app.main import app
 from app.modules.auth import utils as auth_utils
 
 TEST_DATABASE_URL = os.getenv("SECRETLY_TEST_DATABASE_URL")
-CURRENT_REVISION = "20261205_01"
+CURRENT_REVISION = "20261205_02"
 
 
 @pytest.fixture(scope="module")

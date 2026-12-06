@@ -1,0 +1,5 @@
+.dash-empty-state{padding:14px 0;color:var(--muted);font-size:10px;line-height:1.7}
+.dash-retry-button{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid var(--pine-800);border-radius:var(--radius-pill);background:var(--pine-800);color:var(--paper);font:inherit;font-size:10px;font-weight:800;text-decoration:none;cursor:pointer}
+.dash-retry-button.secondary{background:var(--paper);color:var(--pine-800)}
+.dash-account-menu .dash-menu-note[role="menuitem"]{border:0;background:transparent;text-align:left;font:inherit;cursor:pointer}
+.dash-account-menu .dash-menu-note[role="menuitem"]:hover{background:var(--pine-050);color:var(--pine-900)}

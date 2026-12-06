@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { signUp } from "../api/auth.js"
+import { runtimeMode } from "../config/runtimeMode.js"
 import "./LoginPage.css"
 import "./RegisterPage.css"
 
@@ -16,7 +18,7 @@ export default function RegisterPage() {
     setNotice("")
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const form = event.currentTarget
     const nextErrors = {}
@@ -24,8 +26,8 @@ export default function RegisterPage() {
 
     if (!trimmedName) {
       nextErrors.displayName = "Введите ваше имя."
-    } else if (trimmedName.length < 2 || trimmedName.length > 40) {
-      nextErrors.displayName = "Имя должно содержать от 2 до 40 символов."
+    } else if (trimmedName.length > 80) {
+      nextErrors.displayName = "Имя должно содержать не более 80 символов."
     }
 
     if (!values.email.trim()) {
@@ -36,8 +38,8 @@ export default function RegisterPage() {
 
     if (!values.password) {
       nextErrors.password = "Придумайте пароль."
-    } else if (values.password.length < 8) {
-      nextErrors.password = "Пароль должен содержать не менее 8 символов."
+    } else if (values.password.length < 8 || values.password.length > 128) {
+      nextErrors.password = "Пароль должен содержать от 8 до 128 символов."
     }
 
     if (!values.passwordConfirmation) {
@@ -52,7 +54,12 @@ export default function RegisterPage() {
       return
     }
 
-    setNotice("Все поля заполнены. Регистрация пока не подключена.")
+    try {
+      await signUp({ email: values.email.trim(), password: values.password, displayName: trimmedName })
+      window.location.assign("/dashboard?auth=1")
+    } catch (error) {
+      setNotice(error.message || "Не удалось создать аккаунт. Попробуйте позже.")
+    }
   }
 
   return (
@@ -160,7 +167,7 @@ export default function RegisterPage() {
 
             <p className="login-notice register-notice" role="status" aria-live="polite">{notice}</p>
             <p className="login-register">Уже есть аккаунт? <a href="/login">Войти</a></p>
-            <p className="login-register login-demo-access">Продолжить без регистрации? <a href="/dashboard">Открыть demo-кабинет</a></p>
+            {runtimeMode === "demo" && <p className="login-register login-demo-access">Продолжить без регистрации? <a href="/dashboard">Открыть demo-кабинет</a></p>}
           </div>
           <span className="login-card-corner login-card-corner-top" aria-hidden="true" />
           <span className="login-card-corner login-card-corner-bottom" aria-hidden="true" />

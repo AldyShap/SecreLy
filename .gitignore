@@ -6,7 +6,11 @@
 *.key
 secrets/
 
-# Secrets and private keys
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets
 Backend/secrets/
 **/secrets/
 *.pem

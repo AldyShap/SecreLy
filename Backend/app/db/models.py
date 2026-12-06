@@ -217,6 +217,32 @@ class DrawORM(Base):
     )
 
 
+class DrawParticipantORM(Base):
+    __tablename__ = "draw_participants"
+    __table_args__ = (
+        UniqueConstraint("draw_id", "group_id", "user_id"),
+        ForeignKeyConstraint(
+            ["draw_id", "group_id"], ["draws.id", "draws.group_id"], ondelete="RESTRICT"
+        ),
+        ForeignKeyConstraint(
+            ["group_id", "user_id"],
+            ["group_members.group_id", "group_members.user_id"],
+            ondelete="RESTRICT",
+        ),
+    )
+
+    draw_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, nullable=False
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, nullable=False
+    )
+    group_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
 class AssignmentORM(Base):
     __tablename__ = "assignments"
     __table_args__ = (
@@ -233,6 +259,24 @@ class AssignmentORM(Base):
         ForeignKeyConstraint(
             ["group_id", "receiver_user_id"],
             ["group_members.group_id", "group_members.user_id"],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["draw_id", "group_id", "giver_user_id"],
+            [
+                "draw_participants.draw_id",
+                "draw_participants.group_id",
+                "draw_participants.user_id",
+            ],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["draw_id", "group_id", "receiver_user_id"],
+            [
+                "draw_participants.draw_id",
+                "draw_participants.group_id",
+                "draw_participants.user_id",
+            ],
             ondelete="RESTRICT",
         ),
         CheckConstraint("giver_user_id <> receiver_user_id", name="ck_assignments_distinct"),

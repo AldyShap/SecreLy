@@ -236,3 +236,55 @@ def test_logout_revokes_refresh_and_is_idempotent(auth_client) -> None:
 
     repeated_logout = client.post("/api/v1/auth/logout")
     assert repeated_logout.status_code == 204
+
+
+def test_cors_preflight_allows_configured_frontend_and_rejects_other_origins(auth_client) -> None:
+    client, _ = auth_client
+    preflight = client.options(
+        "/api/v1/auth/refresh",
+        headers={
+            "Origin": ORIGIN,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,x-csrf-token",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers["access-control-allow-origin"] == ORIGIN
+    assert preflight.headers["access-control-allow-credentials"] == "true"
+    assert "POST" in preflight.headers["access-control-allow-methods"]
+    assert "x-csrf-token" in preflight.headers["access-control-allow-headers"].lower()
+
+    allowed = client.get("/api/v1/health", headers={"Origin": ORIGIN})
+    assert allowed.headers["access-control-allow-origin"] == ORIGIN
+    assert allowed.headers["access-control-allow-credentials"] == "true"
+
+    foreign = client.options(
+        "/api/v1/auth/refresh",
+        headers={
+            "Origin": "https://attacker.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "x-csrf-token",
+        },
+    )
+    assert "access-control-allow-origin" not in foreign.headers
+
+
+def test_cors_headers_cover_authentication_flow(auth_client) -> None:
+    client, _ = auth_client
+    register = client.post("/api/v1/auth/register", json=USER_BODY)
+    assert register.status_code == 201
+    assert register.headers["access-control-allow-origin"] == ORIGIN
+    access_token = register.json()["access_token"]
+    csrf_token = client.get("/api/v1/auth/csrf").json()["csrf_token"]
+    current_user = client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {access_token}"}
+    )
+    assert current_user.status_code == 200
+    assert current_user.headers["access-control-allow-origin"] == ORIGIN
+    refreshed = client.post("/api/v1/auth/refresh", headers={"X-CSRF-Token": csrf_token})
+    assert refreshed.status_code == 200
+    assert refreshed.headers["access-control-allow-origin"] == ORIGIN
+    csrf_token = client.cookies.get(CSRF_COOKIE)
+    logged_out = client.post("/api/v1/auth/logout", headers={"X-CSRF-Token": csrf_token})
+    assert logged_out.status_code == 204
+    assert logged_out.headers["access-control-allow-origin"] == ORIGIN
