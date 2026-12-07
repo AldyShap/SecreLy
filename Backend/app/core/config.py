@@ -10,6 +10,8 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 class AuthJWT(BaseModel):
     private_key_path: Path = BASE_DIR / "secrets" / "jwt-private.pem"
     public_key_path: Path = BASE_DIR / "secrets" / "jwt-public.pem"
+    private_key_b64: SecretStr | None = None
+    public_key_b64: SecretStr | None = None
     algorithm: str = "RS256"
     access_token_expire_minutes: int = Field(default=15, gt=0)
 
@@ -19,6 +21,7 @@ class Settings(BaseSettings):
     environment: str = "development"
     log_level: str = "INFO"
     database_url: str | None = None
+    migration_database_url: str | None = None
     db_host: str = "localhost"
     db_port: int = Field(default=5432, gt=0, le=65535)
     db_user: str = "secretly"
@@ -39,6 +42,13 @@ class Settings(BaseSettings):
     def validate_database_url(cls, value: str | None) -> str | None:
         if value is not None and not value.startswith("postgresql+asyncpg://"):
             raise ValueError("DATABASE_URL must use the postgresql+asyncpg driver")
+        return value
+
+    @field_validator("migration_database_url")
+    @classmethod
+    def validate_migration_database_url(cls, value: str | None) -> str | None:
+        if value is not None and not value.startswith("postgresql+asyncpg://"):
+            raise ValueError("MIGRATION_DATABASE_URL must use the postgresql+asyncpg driver")
         return value
 
     @model_validator(mode="after")

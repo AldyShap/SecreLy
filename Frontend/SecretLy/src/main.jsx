@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { canStartApplication, runtimeMode } from './config/runtimeMode.js'
 import RuntimeModeNotice from './components/RuntimeModeNotice.jsx'
+import ModeSwitcher from './components/ModeSwitcher.jsx'
 
 const root = createRoot(document.getElementById('root'))
 
@@ -10,7 +11,10 @@ if (canStartApplication) {
   import('./App.jsx').then(({ default: App }) => {
     root.render(
       <StrictMode>
-        <App />
+        <>
+          <App />
+          <ModeSwitcher />
+        </>
       </StrictMode>,
     )
   }).catch(() => {
@@ -23,7 +27,10 @@ if (canStartApplication) {
 } else {
   root.render(
     <StrictMode>
-      <RuntimeModeNotice mode={runtimeMode} />
+      <>
+        <RuntimeModeNotice mode={runtimeMode} />
+        <ModeSwitcher />
+      </>
     </StrictMode>,
   )
 }

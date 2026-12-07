@@ -1,3 +1,5 @@
+import base64
+import binascii
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
@@ -9,6 +11,15 @@ from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatc
 from app.core.config import settings
 
 _password_hasher = PasswordHasher()
+
+
+def _jwt_key(encoded_key: str | None, path) -> str:
+    if encoded_key is None:
+        return path.read_text(encoding="utf-8")
+    try:
+        return base64.b64decode(encoded_key, validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError) as exc:
+        raise ValueError("JWT key environment value must be valid base64-encoded PEM") from exc
 
 
 def encode_jwt(
@@ -39,7 +50,11 @@ def encode_jwt(
         "aud": settings.jwt_audience,
         "token_use": "access",
     }
-    signing_key = private_key or settings.auth_jwt.private_key_path.read_text(encoding="utf-8")
+    configured_key = settings.auth_jwt.private_key_b64
+    signing_key = private_key or _jwt_key(
+        configured_key.get_secret_value() if configured_key is not None else None,
+        settings.auth_jwt.private_key_path,
+    )
     signing_algorithm = algorithm or settings.auth_jwt.algorithm
     return jwt.encode(claims, signing_key, algorithm=signing_algorithm)
 
@@ -49,7 +64,11 @@ def decode_jwt(
     public_key: str | None = None,
     algorithm: str | None = None,
 ) -> dict[str, Any]:
-    verification_key = public_key or settings.auth_jwt.public_key_path.read_text(encoding="utf-8")
+    configured_key = settings.auth_jwt.public_key_b64
+    verification_key = public_key or _jwt_key(
+        configured_key.get_secret_value() if configured_key is not None else None,
+        settings.auth_jwt.public_key_path,
+    )
     verification_algorithm = algorithm or settings.auth_jwt.algorithm
     return jwt.decode(
         encoded_token,
